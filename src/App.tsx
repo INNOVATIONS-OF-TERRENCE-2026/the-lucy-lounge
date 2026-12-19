@@ -1,5 +1,6 @@
-import { useState, useEffect, lazy, Suspense } from "react";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { useState, useEffect, useCallback, lazy, Suspense } from "react";
+import type { ComponentType, ReactNode } from "react";
+import { BrowserRouter, Routes, Route, useLocation, Link } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
 import { loadStoredTheme, loadThemeFromRemote } from "@/theme/useTheme";
@@ -11,6 +12,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 
 import { IntroScreen } from "@/components/branding/IntroScreen";
+import { isBrowser, prefersReducedMotion } from "@/lib/safeBrowser";
 import { IOSAudioUnlockProvider } from "@/components/audio/IOSAudioUnlockProvider";
 import { GlobalSpotifyProvider } from "@/contexts/GlobalSpotifyContext";
 import { LucyDJProvider } from "@/contexts/LucyDJContext";
@@ -39,33 +41,25 @@ import { SafeMediaGateProvider } from "@/components/system/SafeMediaGate";
 import { UserGestureGateProvider } from "@/hooks/useUserGestureGate";
 import { OfflineGateProvider } from "@/components/system/OfflineGate";
 
-/* ======================
-   LAZY IMPORT WITH AUTO-RELOAD ON CHUNK ERROR
-   ====================== */
+/* Route imports remain lazy. A rejected chunk must reach a visible error boundary.
+   Never reload automatically: offline devices and stale deployments can otherwise loop. */
+const lazyWithReload = (importFn: () => Promise<{ default: ComponentType<any> }>) => lazy(importFn);
 
-/**
- * Wraps lazy import to auto-reload page when chunk fails to load.
- * This handles deployment cache mismatches gracefully.
- */
-const lazyWithReload = (importFn: () => Promise<{ default: React.ComponentType<any> }>) => {
-  return lazy(() => 
-    importFn().catch((error) => {
-      // Check if this is a chunk load error
-      if (
-        error.message?.includes('Failed to fetch dynamically imported module') ||
-        error.message?.includes('Loading chunk') ||
-        error.name === 'ChunkLoadError'
-      ) {
-        console.warn('[App] Chunk load failed, reloading page...', error.message);
-        // Reload the page to get fresh chunks
-        window.location.reload();
-        // Return a dummy component while reloading
-        return { default: () => null };
-      }
-      throw error;
-    })
+function RouteRecoveryBoundary({ children }: { children: ReactNode }) {
+  const { pathname } = useLocation();
+  return (
+    <FeatureErrorBoundary key={pathname} feature="route" fallback={
+      <main className="min-h-screen-dvh flex items-center justify-center bg-background p-6 text-foreground">
+        <div role="alert" className="w-full max-w-md rounded-2xl border border-border bg-card p-8 text-center space-y-4">
+          <h1 className="text-2xl font-semibold">Lucy needs a moment</h1>
+          <p className="text-muted-foreground">This workspace could not load. Check your connection and reload, or return to Studios.</p>
+          <button type="button" className="w-full rounded-lg bg-primary px-4 py-3 font-semibold text-primary-foreground" onClick={() => { if (isBrowser()) window.location.reload(); }}>Reload workspace</button>
+          <Link to="/studios" className="block rounded-lg border border-border px-4 py-3">Go to Studios</Link>
+        </div>
+      </main>
+    }>{children}</FeatureErrorBoundary>
   );
-};
+}
 
 /* ======================
    LAZY PAGES
@@ -150,8 +144,7 @@ const SharedConversation = lazyWithReload(() =>
 const queryClient = new QueryClient();
 
 const App = () => {
-  const [showIntro, setShowIntro] = useState(true);
-  const [hasShownIntro, setHasShownIntro] = useState(false);
+  const [showIntro, setShowIntro] = useState(false);
 
   useDarkMode();
 
@@ -161,18 +154,12 @@ const App = () => {
   }, []);
 
   useEffect(() => {
-    const introShown = sessionStorage.getItem("lucy-intro-shown");
-    if (introShown) {
-      setShowIntro(false);
-      setHasShownIntro(true);
+    // Branding is opt-in, never a blocker for cold starts, deep links, or reduced motion.
+    if (isBrowser() && window.location.pathname === "/" && !prefersReducedMotion()) {
+      setShowIntro(new URLSearchParams(window.location.search).get("intro") === "1");
     }
   }, []);
-
-  const handleIntroComplete = () => {
-    sessionStorage.setItem("lucy-intro-shown", "true");
-    setShowIntro(false);
-    setHasShownIntro(true);
-  };
+  const handleIntroComplete = useCallback(() => setShowIntro(false), []);
 
   return (
     <QueryClientProvider client={queryClient}>
@@ -213,13 +200,14 @@ const App = () => {
                     <IOSInstallPrompt />
                     <OfflineBanner />
 
-              <div className={`w-full min-h-screen-dvh overflow-x-hidden ${hasShownIntro ? "animate-fade-in" : ""}`}>
+              <div className="w-full min-h-screen-dvh overflow-x-hidden">
                 <BrowserRouter>
                   <SystemGuards />
                   <ScrollToTop />
                   <AnalyticsTracker />
 
                   <GlobalCinematicLayer>
+                    <RouteRecoveryBoundary>
                     <Suspense fallback={<PageSkeleton variant="default" />}>
                       <Routes>
                         <Route path="/" element={<Landing />} />
@@ -327,6 +315,7 @@ const App = () => {
                       <Route path="*" element={<NotFound />} />
                       </Routes>
                     </Suspense>
+                    </RouteRecoveryBoundary>
                   </GlobalCinematicLayer>
                 </BrowserRouter>
               </div>
@@ -346,3 +335,4 @@ const App = () => {
 };
 
 export default App;
+

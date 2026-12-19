@@ -14,7 +14,7 @@ const Pricing = () => {
     <>
       <SEOHead 
         title="Pricing - Lucy AI | Affordable AI Plans for Everyone"
-        description="Flexible AI pricing plans for Lucy AI. Start free or upgrade to Pro for unlimited access. Best value AI assistant 2025. No credit card required to start."
+        description="Explore Lucy AI plans. Start with a free account and contact the Lucy team to confirm paid-plan availability, features and usage limits."
         keywords="AI pricing, Lucy AI plans, AI subscription, affordable AI, AI assistant pricing, free AI chat, AI pro plans"
         image="/og-pricing.png"
         url="https://thelucylounge.com/pricing"
@@ -54,3 +54,4 @@ const Pricing = () => {
 };
 
 export default Pricing;
+

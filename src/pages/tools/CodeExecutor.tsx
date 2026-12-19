@@ -40,7 +40,7 @@ const CodeExecutor = () => {
     <ToolLayout
       toolId="code-executor"
       toolName="Code Executor"
-      toolDescription="Run JavaScript/TypeScript in a secure sandbox"
+      toolDescription="Analyze JavaScript/TypeScript and predict its output with AI"
       toolIcon={<Code className="w-5 h-5 text-primary" />}
       defaultModel="gpt-4o-mini"
       showModelSelector={false}
@@ -145,8 +145,8 @@ function ExecutorContent({
       <Alert>
         <AlertTriangle className="w-4 h-4" />
         <AlertDescription>
-          Code runs in an isolated sandbox with no access to DOM, network, or storage.
-          Maximum execution time: {timeout / 1000} seconds.
+          Lucy predicts code output using AI. Results are simulations, not verified runtime execution.
+          Do not enter secrets or rely on simulated results as test evidence.
         </AlertDescription>
       </Alert>
 
@@ -169,7 +169,7 @@ function ExecutorContent({
               </div>
             </div>
             <CardDescription>
-              Write your code below and click Run to execute
+              Write your code below and select Analyze
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
@@ -192,7 +192,7 @@ function ExecutorContent({
                   ) : (
                     <Play className="h-4 w-4 mr-2" />
                   )}
-                  Run
+                  Analyze
                 </Button>
                 <Button 
                   variant="outline" 
@@ -249,7 +249,7 @@ function ExecutorContent({
               <TabsContent value="console" className="mt-4">
                 <div className="bg-[#1e1e1e] rounded-lg p-4 min-h-[300px] font-mono text-sm">
                   {logs.length === 0 && !execError ? (
-                    <span className="text-gray-500">// Console output will appear here...</span>
+                    <span className="text-gray-500">// Predicted output will appear here...</span>
                   ) : (
                     <div className="space-y-1">
                       {logs.map((log: string, i: number) => (
@@ -333,7 +333,7 @@ function ExecutorContent({
               <Code className="w-8 h-8 text-primary mb-3" />
               <h3 className="font-medium mb-1">JS/TS Support</h3>
               <p className="text-sm text-muted-foreground">
-                Run JavaScript or TypeScript code
+                Analyze JavaScript or TypeScript code
               </p>
             </CardContent>
           </Card>
@@ -342,7 +342,7 @@ function ExecutorContent({
               <AlertTriangle className="w-8 h-8 text-primary mb-3" />
               <h3 className="font-medium mb-1">Sandboxed</h3>
               <p className="text-sm text-muted-foreground">
-                Isolated execution with no external access
+                AI-based output prediction; no actual sandbox run
               </p>
             </CardContent>
           </Card>
@@ -362,3 +362,4 @@ function ExecutorContent({
 }
 
 export default CodeExecutor;
+

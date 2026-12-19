@@ -25,12 +25,15 @@ jobs:
         run: npm ci
 
       - name: TypeScript type-check
-        run: npx tsc --noEmit
+        run: npx tsc --noEmit -p tsconfig.app.json
         continue-on-error: false
 
       - name: ESLint check
         run: npm run lint || true
         # Non-blocking: warnings allowed, errors logged
+
+      - name: Platform route and safety contracts
+        run: node --test tests/platform-contract.test.mjs
 
       - name: Build verification
         run: npm run build
@@ -74,3 +77,4 @@ jobs:
             exit 1
           fi
           echo "✅ .env not in repository"
+

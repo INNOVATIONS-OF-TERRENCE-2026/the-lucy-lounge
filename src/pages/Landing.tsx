@@ -4,7 +4,7 @@ import { Features } from "@/components/landing/Features";
 import { Pricing } from "@/components/landing/Pricing";
 import { FAQ } from "@/components/landing/FAQ";
 import { Footer } from "@/components/landing/Footer";
-import { CosmicBackground } from "@/components/cosmic/CosmicBackground";
+import "./platform.css";
 import { EmailCapture } from "@/components/landing/EmailCapture";
 import { ShareButtons } from "@/components/landing/ShareButtons";
 import { StructuredData } from "@/components/seo/StructuredData";
@@ -17,9 +17,9 @@ const Landing = () => {
   return (
     <>
       <SEOHead
-        title="Lucy AI - Best AI Chat Platform 2025 | AI Companion & Assistant"
-        description="Lucy AI: Advanced AI chat platform with reasoning, vision, memory & creativity. ChatGPT alternative for entrepreneurs, creators & businesses. Free AI assistant online. Mobile PWA app."
-        keywords="AI companion, AI chat platform, AI assistant online, best AI chat 2025, AI mobile app, ChatGPT alternative, AI for entrepreneurs, AI girlfriend app, Lucy AI, AI SaaS companion, conversational AI, smart AI assistant, AI PWA app"
+        title="Lucy AI | Your Intelligence & Creative Workspace"
+        description="Explore Lucy AI: conversation, creative tools, software development, music discovery and immersive studios in one intelligent workspace."
+        keywords="Lucy AI, AI assistant, AI studio, AI creative workspace, AI development, music discovery, Lucy Lounge"
         image="/og-default.png"
         url="https://thelucylounge.com"
         canonical="https://thelucylounge.com"
@@ -29,27 +29,26 @@ const Landing = () => {
       <StructuredData type="Organization" />
       <StructuredData type="SoftwareApplication" />
 
-      <div className="min-h-screen-dvh relative overflow-hidden">
-        <CosmicBackground />
+      <div className="lucy-platform min-h-screen-dvh relative">
         <TopNav />
 
-        <div className="relative z-10">
+        <main className="relative z-10">
           <Hero />
 
           {/* ✅ New Updates Section */}
           <WhatsNewSection />
 
-          <Features />
+          <div className="lucy-legacy-section"><Features /></div>
 
           {/* Email Capture Section */}
-          <section className="py-20 px-4">
+          <section className="lucy-legacy-section py-12 px-4">
             <div className="container mx-auto max-w-4xl">
               <EmailCapture />
             </div>
           </section>
 
           {/* Share Section */}
-          <section className="py-16 px-4">
+          <section className="lucy-legacy-section py-10 px-4">
             <div className="container mx-auto max-w-4xl text-center">
               <h2 className="text-3xl font-bold mb-6">Share Lucy AI</h2>
               <p className="text-muted-foreground mb-8">Help us reach more people who can benefit from AI</p>
@@ -57,13 +56,13 @@ const Landing = () => {
             </div>
           </section>
 
-          <Pricing />
-          <FAQ />
-          <Footer />
-        </div>
+          <div className="lucy-legacy-section"><Pricing /><FAQ /></div>
+        </main>
+        <Footer />
       </div>
     </>
   );
 };
 
 export default Landing;
+

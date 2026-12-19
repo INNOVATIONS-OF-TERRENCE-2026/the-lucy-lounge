@@ -24,8 +24,8 @@ const plans = [
     period: 'per month',
     description: 'For power users and professionals',
     features: [
-      'Unlimited messages',
-      'All premium AI models',
+      'Higher message limits',
+      'Expanded model access',
       'Advanced reasoning',
       'Code execution',
       'Web search access',
@@ -33,7 +33,7 @@ const plans = [
       'Priority support',
       'Early access to features'
     ],
-    cta: 'Start Pro Trial',
+    cta: 'Ask about Pro',
     popular: true
   },
   {
@@ -68,7 +68,7 @@ export const Pricing = () => {
             Simple, Transparent Pricing
           </h2>
           <p className="text-xl text-white/90 text-shadow-soft">
-            Choose the plan that fits your needs
+            Explore plans. Contact Lucy to confirm paid-plan availability and current limits.
           </p>
         </div>
 
@@ -82,7 +82,7 @@ export const Pricing = () => {
             >
               {plan.popular && (
                 <div className="absolute -top-4 left-1/2 -translate-x-1/2 bg-accent text-accent-foreground px-4 py-1 rounded-full text-sm font-semibold">
-                  Most Popular
+                  Pro
                 </div>
               )}
               
@@ -108,7 +108,7 @@ export const Pricing = () => {
                 className="w-full" 
                 variant={plan.popular ? "gradient" : "outline"}
                 size="lg"
-                onClick={() => navigate('/auth')}
+                onClick={() => navigate(plan.name === "Free" ? "/auth" : "/contact")}
               >
                 {plan.cta}
               </Button>
@@ -119,3 +119,4 @@ export const Pricing = () => {
     </section>
   );
 };
+

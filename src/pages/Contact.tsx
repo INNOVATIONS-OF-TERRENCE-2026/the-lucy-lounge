@@ -10,13 +10,11 @@ import { Label } from '@/components/ui/label';
 import { ArrowLeft, Mail, MessageSquare, Clock, Send, CheckCircle } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { CosmicBackground } from '@/components/cosmic/CosmicBackground';
-import { toast } from 'sonner';
 import { CANONICAL_DOMAIN } from '@/lib/seoConfig';
 
 const Contact = () => {
   const navigate = useNavigate();
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [isSubmitted, setIsSubmitted] = useState(false);
+  const [draftOpened, setDraftOpened] = useState(false);
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -24,16 +22,12 @@ const Contact = () => {
     message: ''
   });
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    setIsSubmitting(true);
-    
-    // Simulate form submission
-    await new Promise(resolve => setTimeout(resolve, 1000));
-    
-    setIsSubmitting(false);
-    setIsSubmitted(true);
-    toast.success('Message sent! We\'ll respond within 24-48 hours.');
+    const subject = encodeURIComponent(formData.subject.replace(/[\r\n]+/g, " ").trim());
+    const body = encodeURIComponent("Name: " + formData.name + "\nReply email: " + formData.email + "\n\n" + formData.message);
+    window.location.href = "mailto:hello@thelucylounge.com?subject=" + subject + "&body=" + body;
+    setDraftOpened(true);
   };
 
   const contactReasons = [
@@ -108,23 +102,22 @@ const Contact = () => {
           <section className="container mx-auto px-4 py-8">
             <div className="max-w-2xl mx-auto">
               <Card className="glass-card-enhanced p-8">
-                {isSubmitted ? (
+                {draftOpened ? (
                   <div className="text-center py-8">
                     <div className="w-16 h-16 rounded-full bg-green-500/20 flex items-center justify-center mx-auto mb-6">
                       <CheckCircle className="w-8 h-8 text-green-500" />
                     </div>
-                    <h2 className="text-2xl font-bold text-foreground mb-4">Message Sent!</h2>
+                    <h2 className="text-2xl font-bold text-foreground mb-4">Finish sending in your email app</h2>
                     <p className="text-foreground/80 mb-6">
-                      Thank you for reaching out. We'll respond within 24-48 business hours.
+                      Your email draft was requested. Review it and select Send in your email app. If it did not open, email hello@thelucylounge.com directly.
                     </p>
                     <Button
                       variant="outline"
                       onClick={() => {
-                        setIsSubmitted(false);
-                        setFormData({ name: '', email: '', subject: '', message: '' });
+                        setDraftOpened(false);
                       }}
                     >
-                      Send Another Message
+                      Back to draft
                     </Button>
                   </div>
                 ) : (
@@ -184,17 +177,11 @@ const Contact = () => {
                       type="submit"
                       size="lg"
                       className="w-full bg-gradient-button text-white hover:shadow-glow-magenta transition-all"
-                      disabled={isSubmitting}
                     >
-                      {isSubmitting ? (
-                        'Sending...'
-                      ) : (
-                        <>
-                          <Send className="w-4 h-4 mr-2" />
-                          Send Message
-                        </>
-                      )}
+                      <Send className="w-4 h-4 mr-2" />
+                      Open email draft
                     </Button>
+                    <p className="text-sm text-muted-foreground">This opens your email app. Nothing is sent until you send it yourself.</p>
                   </form>
                 )}
               </Card>
@@ -219,3 +206,4 @@ const Contact = () => {
 };
 
 export default Contact;
+

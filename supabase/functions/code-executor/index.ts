@@ -119,7 +119,7 @@ EXPLANATION:
       language,
       output: analysis,
       method: 'ai-simulation',
-      note: 'Code analyzed and simulated securely with AI',
+      note: 'AI-predicted output; code was not executed. Verify with a real runtime.',
       timestamp: new Date().toISOString()
     };
 
@@ -143,3 +143,4 @@ serve(withAccessControl({
   requireAuth: false, // Allow anonymous for now, but track usage
   functionName: 'code-executor',
 }, handler));
+
