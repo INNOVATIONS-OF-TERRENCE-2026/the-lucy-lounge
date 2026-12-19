@@ -1,443 +1,107 @@
-/**
- * ┌─────────────────────────────────────────────────────────────────────────────┐
- * │ THE LUCY LOUNGE — STUDIOS HUB                                              │
- * │                                                                             │
- * │ Master control center for all Lucy features                                │
- * │ AI Tools, Lounges, Dev Studio, Arcade, Chat, and more                      │
- * │                                                                             │
- * │ Lucy's command center.                                                     │
- * └─────────────────────────────────────────────────────────────────────────────┘
- */
+import { useEffect, useMemo, useState } from "react";
+import { Link, useLocation } from "react-router-dom";
+import { ArrowRight, Search, Star, X, ChevronRight } from "lucide-react";
+import { TopNav } from "@/components/navigation/TopNav";
+import { StudiosSEO } from "@/components/seo/StudiosSEO";
+import { useAuth } from "@/hooks/useAuth";
+import { getStorageItem, setStorageItem } from "@/lib/safeBrowser";
+import { PLATFORM_CATEGORIES, PUBLIC_DESTINATIONS, searchDestinations, type PlatformDestination, type PlatformCategory } from "@/navigation/platformCatalog";
+import lucyLogo from "@/assets/lucy-logo.png";
+import "./platform.css";
 
-import { useState, useEffect } from 'react';
-import { motion } from 'framer-motion';
-import { useNavigate } from 'react-router-dom';
-import { 
-  MessageSquare, 
-  Music, 
-  Code, 
-  Sparkles, 
-  ArrowLeft,
-  Gamepad2,
-  Brain,
-  Wrench,
-  Headphones,
-  Film,
-  Users,
-  Settings,
-  TrendingUp,
-  Clock,
-  Zap,
-  ChevronRight,
-  Star,
-  Activity
-} from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
-import { LucyAvatar } from '@/components/avatar/LucyAvatar';
-import { StudioCard } from '@/components/studios/StudioCard';
-import { StudiosSEO } from '@/components/seo/StudiosSEO';
-import { useAuth } from '@/hooks/useAuth';
+const FAVORITES_KEY = "lucy-studios-favorites-v1";
+type Filter = "All" | "Favorites" | PlatformCategory;
 
-// =============================================================================
-// TYPES
-// =============================================================================
-
-interface QuickAction {
-  title: string;
-  description: string;
-  icon: typeof MessageSquare;
-  route: string;
-  color: string;
-  badge?: string;
+function WorkspaceCard({ item, starred, toggle }: { item: PlatformDestination; starred: boolean; toggle: () => void }) {
+  const Icon = item.icon;
+  return (
+    <article className="lucy-destination">
+      <Link to={item.path} className="lucy-destination-link">
+        <span className="lucy-icon-box"><Icon size={21} aria-hidden="true" /></span>
+        <span className="lucy-destination-title">{item.title}</span>
+        <span className="lucy-destination-description">{item.description}</span>
+        <span className="lucy-destination-open">Open <ArrowRight size={15} aria-hidden="true" /></span>
+      </Link>
+      <button type="button" className="lucy-star" aria-label={(starred ? "Remove " : "Save ") + item.title + (starred ? " from favorites" : " to favorites")} aria-pressed={starred} onClick={toggle}>
+        <Star size={19} fill={starred ? "currentColor" : "none"} aria-hidden="true" />
+      </button>
+    </article>
+  );
 }
 
-interface RecentActivity {
-  type: 'chat' | 'tool' | 'game' | 'lounge';
-  title: string;
-  timestamp: Date;
-  route: string;
-}
-
-// =============================================================================
-// COMPONENT
-// =============================================================================
-
-const Studios = () => {
-  const navigate = useNavigate();
+export default function Studios() {
   const { user, isAuthenticated } = useAuth();
-  const [greeting, setGreeting] = useState('Welcome');
+  const { pathname, search } = useLocation();
+  const [query, setQuery] = useState("");
+  const [filter, setFilter] = useState<Filter>(pathname === "/lounges" ? "Lounges" : "All");
+  const [favorites, setFavorites] = useState<string[]>([]);
+  const [hydrated, setHydrated] = useState(false);
 
-  // Set greeting based on time
   useEffect(() => {
-    const hour = new Date().getHours();
-    if (hour >= 5 && hour < 12) setGreeting('Good morning');
-    else if (hour >= 12 && hour < 17) setGreeting('Good afternoon');
-    else if (hour >= 17 && hour < 21) setGreeting('Good evening');
-    else setGreeting('Good night');
+    try {
+      const value: unknown = JSON.parse(getStorageItem(FAVORITES_KEY, "[]"));
+      if (Array.isArray(value)) setFavorites(value.filter((id): id is string =>
+        typeof id === "string" && PUBLIC_DESTINATIONS.some(item => item.id === id)
+      ));
+    } catch { /* Malformed or inaccessible device storage is non-fatal. */ }
+    setHydrated(true);
   }, []);
 
-  const quickActions: QuickAction[] = [
-    {
-      title: 'Chat with Lucy',
-      description: 'Start a conversation',
-      icon: MessageSquare,
-      route: '/chat',
-      color: 'from-violet-500 to-purple-600',
-    },
-    {
-      title: 'AI Tools',
-      description: 'Summarize, caption, calculate',
-      icon: Wrench,
-      route: '/tools',
-      color: 'from-blue-500 to-cyan-500',
-      badge: '5 Tools',
-    },
-    {
-      title: 'Listening Mode',
-      description: 'Personalized music',
-      icon: Headphones,
-      route: '/listening',
-      color: 'from-green-500 to-emerald-500',
-    },
-    {
-      title: 'Lucy Arcade',
-      description: '33 games to play',
-      icon: Gamepad2,
-      route: '/arcade',
-      color: 'from-amber-500 to-orange-500',
-      badge: 'NEW',
-    },
-  ];
+  useEffect(() => {
+    if (hydrated) setStorageItem(FAVORITES_KEY, JSON.stringify(favorites));
+  }, [favorites, hydrated]);
 
-  const mainFeatures = [
-    {
-      title: 'AI Studio',
-      description: 'Chat, reasoning, and intelligent workflows powered by Lucy.',
-      icon: MessageSquare,
-      route: '/studios/ai',
-      gradient: 'from-violet-500 to-purple-600',
-      stats: 'Unlimited chats',
-    },
-    {
-      title: 'Audio Studio',
-      description: 'Music discovery, playlists, and audio intelligence.',
-      icon: Music,
-      route: '/studios/audio',
-      gradient: 'from-pink-500 to-rose-600',
-      stats: 'For You recommendations',
-    },
-    {
-      title: 'Dev Studio',
-      description: 'Build websites and apps with AI assistance.',
-      icon: Code,
-      route: '/studios/dev',
-      gradient: 'from-blue-500 to-cyan-600',
-      stats: 'Project templates',
-    },
-  ];
+  useEffect(() => {
+    setFilter(pathname === "/lounges" ? "Lounges" : "All");
+    setQuery(new URLSearchParams(search).get("q") || "");
+  }, [pathname, search]);
 
-  const lounges = [
-    { name: 'Neural Mode', icon: Brain, route: '/lounges/neural', description: 'Deep focus' },
-    { name: 'Dream Mode', icon: Sparkles, route: '/lounges/dream', description: 'Creative exploration' },
-    { name: 'Silent Room', icon: Users, route: '/lounges/silent', description: 'Shared meditation' },
-    { name: 'Memory Timeline', icon: Clock, route: '/lounges/memory', description: 'Your history' },
-  ];
+  const visible = useMemo(() => searchDestinations(PUBLIC_DESTINATIONS.filter(item =>
+    filter === "All" || (filter === "Favorites" ? favorites.includes(item.id) : item.category === filter)
+  ), query), [query, filter, favorites]);
 
-  const tools = [
-    { name: 'Website Summarizer', route: '/tools/summarizer' },
-    { name: 'Image Captioning', route: '/tools/captioning' },
-    { name: 'Math Calculator', route: '/tools/calculator' },
-    { name: 'Code Executor', route: '/tools/code-executor' },
-    { name: 'Web Fetcher', route: '/tools/web-fetcher' },
-  ];
+  const toggle = (id: string) => setFavorites(current => current.includes(id) ? current.filter(value => value !== id) : [...current, id]);
+  const name = typeof user?.user_metadata?.name === "string" ? user.user_metadata.name.trim().split(/\s+/)[0] : "";
+  const filters: Filter[] = ["All", "Favorites", ...PLATFORM_CATEGORIES];
 
   return (
-    <>
+    <div className="lucy-platform min-h-screen-dvh">
       <StudiosSEO />
-      <div className="min-h-screen-dvh bg-gradient-primary relative overflow-hidden">
-        {/* Animated Background */}
-        <div className="absolute inset-0 overflow-hidden pointer-events-none">
-          <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-primary/20 rounded-full blur-3xl animate-pulse-glow" />
-          <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-secondary/20 rounded-full blur-3xl animate-pulse-glow" style={{ animationDelay: '1s' }} />
-          <div className="absolute top-1/2 right-1/3 w-64 h-64 bg-accent/10 rounded-full blur-3xl animate-pulse-glow" style={{ animationDelay: '2s' }} />
-        </div>
-
-        <div className="absolute inset-0 bg-gradient-to-b from-black/25 to-black/35 pointer-events-none" />
-
-        <div className="relative z-10 container mx-auto px-6 py-8">
-          {/* Header */}
-          <div className="flex items-center justify-between mb-8">
-            <Button
-              variant="ghost"
-              onClick={() => navigate('/')}
-              className="text-white hover:bg-white/10"
-            >
-              <ArrowLeft className="w-4 h-4 mr-2" />
-              Home
-            </Button>
-            <div className="flex items-center gap-4">
-              {isAuthenticated && (
-                <Button
-                  variant="ghost"
-                  onClick={() => navigate('/settings')}
-                  className="text-white hover:bg-white/10"
-                >
-                  <Settings className="w-4 h-4" />
-                </Button>
-              )}
-            </div>
+      <TopNav />
+      <main className="lucy-shell lucy-workspace">
+        <div className="lucy-breadcrumb"><Link to="/">Lucy Lounge</Link><ChevronRight size={14} aria-hidden="true" /><span>Studios</span></div>
+        <section className="lucy-workspace-hero">
+          <div>
+            <p className="lucy-eyebrow">LUCY INTELLIGENCE</p>
+            <h1>{isAuthenticated && name ? "Welcome, " + name : "Your intelligence workspace."}</h1>
+            <p>Find every studio, tool and immersive experience in one place.</p>
+            <Link className="lucy-primary" to="/chat">Start a conversation <ArrowRight size={18} aria-hidden="true" /></Link>
           </div>
-
-          {/* Hero Section */}
-          <motion.div 
-            className="text-center mb-12"
-            initial={{ opacity: 0, y: -20 }}
-            animate={{ opacity: 1, y: 0 }}
-          >
-            <div className="mb-6 flex justify-center">
-              <LucyAvatar size="lg" state="happy" className="drop-shadow-2xl" />
-            </div>
-            <h1 className="text-5xl md:text-6xl font-bold mb-4 text-white text-shadow-strong">
-              {greeting}{isAuthenticated && user?.user_metadata?.name ? `, ${user.user_metadata.name.split(' ')[0]}` : ''}
-            </h1>
-            <p className="text-xl text-white/80 max-w-2xl mx-auto">
-              Your command center for AI, creativity, and entertainment
-            </p>
-          </motion.div>
-
-          {/* Quick Actions */}
-          <motion.div 
-            className="mb-12"
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.1 }}
-          >
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 max-w-4xl mx-auto">
-              {quickActions.map((action, i) => (
-                <motion.div
-                  key={action.title}
-                  whileHover={{ scale: 1.05 }}
-                  whileTap={{ scale: 0.95 }}
-                >
-                  <Card 
-                    className={`bg-gradient-to-br ${action.color} border-0 cursor-pointer h-full`}
-                    onClick={() => navigate(action.route)}
-                  >
-                    <CardContent className="p-4 text-white">
-                      <div className="flex items-start justify-between mb-2">
-                        <action.icon className="w-6 h-6" />
-                        {action.badge && (
-                          <Badge className="bg-white/20 text-white text-xs">
-                            {action.badge}
-                          </Badge>
-                        )}
-                      </div>
-                      <h3 className="font-semibold">{action.title}</h3>
-                      <p className="text-sm text-white/80">{action.description}</p>
-                    </CardContent>
-                  </Card>
-                </motion.div>
-              ))}
-            </div>
-          </motion.div>
-
-          {/* Main Studios */}
-          <motion.div 
-            className="mb-12"
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.2 }}
-          >
-            <h2 className="text-2xl font-bold text-white mb-6 text-center">
-              Studios
-            </h2>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-5xl mx-auto">
-              {mainFeatures.map((feature, i) => (
-                <StudioCard
-                  key={feature.title}
-                  title={feature.title}
-                  description={feature.description}
-                  icon={feature.icon}
-                  route={feature.route}
-                  gradient={feature.gradient}
-                />
-              ))}
-            </div>
-          </motion.div>
-
-          {/* Two Column Layout */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 max-w-6xl mx-auto mb-12">
-            {/* Lounges */}
-            <motion.div
-              initial={{ opacity: 0, x: -20 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ delay: 0.3 }}
-            >
-              <Card className="bg-white/5 border-white/10 h-full">
-                <CardHeader>
-                  <div className="flex items-center justify-between">
-                    <CardTitle className="text-white flex items-center gap-2">
-                      <Brain className="w-5 h-5" />
-                      Lucy Lounges
-                    </CardTitle>
-                    <Button 
-                      variant="ghost" 
-                      size="sm" 
-                      className="text-white/70"
-                      onClick={() => navigate('/lounges')}
-                    >
-                      View All
-                      <ChevronRight className="w-4 h-4 ml-1" />
-                    </Button>
-                  </div>
-                  <CardDescription className="text-white/60">
-                    Immersive AI-powered experiences
-                  </CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <div className="grid grid-cols-2 gap-3">
-                    {lounges.map((lounge) => (
-                      <div
-                        key={lounge.name}
-                        className="p-3 rounded-lg bg-white/5 hover:bg-white/10 cursor-pointer transition-colors"
-                        onClick={() => navigate(lounge.route)}
-                      >
-                        <lounge.icon className="w-5 h-5 text-white/70 mb-2" />
-                        <div className="font-medium text-white text-sm">{lounge.name}</div>
-                        <div className="text-xs text-white/50">{lounge.description}</div>
-                      </div>
-                    ))}
-                  </div>
-                </CardContent>
-              </Card>
-            </motion.div>
-
-            {/* AI Tools */}
-            <motion.div
-              initial={{ opacity: 0, x: 20 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ delay: 0.3 }}
-            >
-              <Card className="bg-white/5 border-white/10 h-full">
-                <CardHeader>
-                  <div className="flex items-center justify-between">
-                    <CardTitle className="text-white flex items-center gap-2">
-                      <Wrench className="w-5 h-5" />
-                      AI Tools
-                    </CardTitle>
-                    <Button 
-                      variant="ghost" 
-                      size="sm" 
-                      className="text-white/70"
-                      onClick={() => navigate('/tools')}
-                    >
-                      View All
-                      <ChevronRight className="w-4 h-4 ml-1" />
-                    </Button>
-                  </div>
-                  <CardDescription className="text-white/60">
-                    Powerful utilities at your fingertips
-                  </CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <div className="space-y-2">
-                    {tools.map((tool) => (
-                      <div
-                        key={tool.name}
-                        className="flex items-center justify-between p-3 rounded-lg bg-white/5 hover:bg-white/10 cursor-pointer transition-colors"
-                        onClick={() => navigate(tool.route)}
-                      >
-                        <span className="text-white text-sm">{tool.name}</span>
-                        <ChevronRight className="w-4 h-4 text-white/50" />
-                      </div>
-                    ))}
-                  </div>
-                </CardContent>
-              </Card>
-            </motion.div>
+          <img className="lucy-workspace-avatar" src={lucyLogo} alt="Lucy AI" width={132} height={132} />
+        </section>
+        <section aria-labelledby="workspace-heading" className="lucy-workspace-directory">
+          <div className="lucy-section-heading">
+            <div><h2 id="workspace-heading">Explore the ecosystem</h2><p>Open a workspace or save it to favorites on this device.</p></div>
+            <label className="lucy-search">
+              <Search size={18} aria-hidden="true" />
+              <input type="search" value={query} placeholder="Search studios, tools, lounges..." aria-label="Search workspaces" onChange={e => setQuery(e.target.value)} />
+              {query && <button type="button" aria-label="Clear search" onClick={() => setQuery("")}><X size={17} aria-hidden="true" /></button>}
+            </label>
           </div>
-
-          {/* Entertainment Section */}
-          <motion.div 
-            className="mb-12"
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.4 }}
-          >
-            <h2 className="text-2xl font-bold text-white mb-6 text-center">
-              Entertainment
-            </h2>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-5xl mx-auto">
-              <Card 
-                className="bg-gradient-to-br from-green-500 to-emerald-600 border-0 cursor-pointer"
-                onClick={() => navigate('/listening')}
-              >
-                <CardContent className="p-6 text-white">
-                  <Headphones className="w-10 h-10 mb-4" />
-                  <h3 className="text-xl font-bold mb-2">Listening Mode</h3>
-                  <p className="text-white/80 text-sm">Personalized music recommendations</p>
-                  <Badge className="mt-4 bg-white/20">For You</Badge>
-                </CardContent>
-              </Card>
-
-              <Card 
-                className="bg-gradient-to-br from-red-500 to-rose-600 border-0 cursor-pointer"
-                onClick={() => navigate('/media')}
-              >
-                <CardContent className="p-6 text-white">
-                  <Film className="w-10 h-10 mb-4" />
-                  <h3 className="text-xl font-bold mb-2">Media Mode</h3>
-                  <p className="text-white/80 text-sm">Movies, shows, and video content</p>
-                  <Badge className="mt-4 bg-white/20">Discover</Badge>
-                </CardContent>
-              </Card>
-
-              <Card 
-                className="bg-gradient-to-br from-amber-500 to-orange-600 border-0 cursor-pointer"
-                onClick={() => navigate('/arcade')}
-              >
-                <CardContent className="p-6 text-white">
-                  <Gamepad2 className="w-10 h-10 mb-4" />
-                  <h3 className="text-xl font-bold mb-2">Lucy Arcade</h3>
-                  <p className="text-white/80 text-sm">33 games with AI opponents</p>
-                  <Badge className="mt-4 bg-white/20">PvP Ready</Badge>
-                </CardContent>
-              </Card>
+          <div role="group" aria-label="Workspace filters" className="lucy-filters">
+            {filters.map(value => <button type="button" key={value} aria-pressed={filter === value} onClick={() => setFilter(value)}>{value === "Favorites" && <Star size={15} aria-hidden="true" />}{value}</button>)}
+          </div>
+          <p className="lucy-results" role="status">{visible.length} {visible.length === 1 ? "workspace" : "workspaces"}</p>
+          {visible.length === 0 ? <div className="lucy-empty"><h3>{filter === "Favorites" && !query ? "No favorites yet" : "No matching workspaces"}</h3><p>{filter === "Favorites" && !query ? "Select the star on a workspace to save it here." : "Try a different search or category."}</p><button className="lucy-secondary" onClick={() => { setQuery(""); setFilter("All"); }}>Browse all workspaces</button></div> : (
+            <div className="lucy-destination-grid">
+              {visible.map(item => <WorkspaceCard key={item.id} item={item} starred={favorites.includes(item.id)} toggle={() => toggle(item.id)} />)}
             </div>
-          </motion.div>
-
-          {/* Stats Footer */}
-          <motion.div 
-            className="text-center"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.5 }}
-          >
-            <div className="flex flex-wrap justify-center gap-8 text-white/60 text-sm">
-              <div className="flex items-center gap-2">
-                <Wrench className="w-4 h-4" />
-                <span>5 AI Tools</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <Brain className="w-4 h-4" />
-                <span>6 Lounges</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <Gamepad2 className="w-4 h-4" />
-                <span>33 Games</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <Zap className="w-4 h-4" />
-                <span>6 AI Models</span>
-              </div>
-            </div>
-          </motion.div>
-        </div>
-      </div>
-    </>
+          )}
+        </section>
+        <div className="lucy-workspace-bottom"><Link to="/features">Platform features</Link><Link to="/pricing">Plans</Link><Link to="/contact">Support</Link></div>
+      </main>
+    </div>
   );
-};
+}
 
-export default Studios;
+

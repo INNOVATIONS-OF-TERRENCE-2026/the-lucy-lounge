@@ -66,7 +66,7 @@ export const EmailCapture = ({ variant = 'inline', onClose }: EmailCaptureProps)
           <form onSubmit={handleSubmit} className="space-y-4">
             <Input
               type="email"
-              placeholder="Enter your email"
+              placeholder="Enter your email" aria-label="Email address" required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               className="bg-white/10 border-white/20 text-white placeholder:text-white/60"
@@ -84,7 +84,7 @@ export const EmailCapture = ({ variant = 'inline', onClose }: EmailCaptureProps)
           </form>
 
           <p className="text-white/60 text-sm text-center mt-4">
-            Plus: Unlock Lucy's 2025 AI Starter Guide (PDF)
+            Receive Lucy product news and updates.
           </p>
         </div>
       </div>
@@ -95,16 +95,16 @@ export const EmailCapture = ({ variant = 'inline', onClose }: EmailCaptureProps)
     <div className="glass-card-enhanced p-8 text-center">
       <Mail className="w-12 h-12 mx-auto mb-4 text-accent" />
       <h3 className="text-2xl font-bold text-white mb-3">
-        Join 10,000+ AI Enthusiasts
+        Stay connected with Lucy
       </h3>
       <p className="text-white/80 mb-6">
         Get exclusive updates, tips, and early access to new features
       </p>
 
-      <form onSubmit={handleSubmit} className="flex gap-3 max-w-md mx-auto">
+      <form onSubmit={handleSubmit} className="flex flex-col sm:flex-row gap-3 max-w-md mx-auto">
         <Input
           type="email"
-          placeholder="Enter your email"
+          placeholder="Enter your email" aria-label="Email address" required
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           className="bg-white/10 border-white/20 text-white placeholder:text-white/60"

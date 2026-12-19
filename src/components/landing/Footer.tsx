@@ -21,7 +21,7 @@ export const Footer = () => {
             <a href="https://twitter.com/lucyai" aria-label="Twitter">
               <Twitter className="w-5 h-5 text-white/80" />
             </a>
-            <a href="https://github.com/lucyai" aria-label="GitHub">
+            <a href="https://github.com/INNOVATIONS-OF-TERRENCE-2026/the-lucy-lounge" aria-label="GitHub">
               <Github className="w-5 h-5 text-white/80" />
             </a>
             <a href="https://linkedin.com/company/lucyai" aria-label="LinkedIn">
@@ -56,7 +56,7 @@ export const Footer = () => {
               <Link to="/chat">Try Free</Link>
             </li>
             <li>
-              <Link to="/analytics">Analytics</Link>
+              <a href="/?intro=1">Lucy introduction</a>
             </li>
           </ul>
         </div>
@@ -100,3 +100,4 @@ export const Footer = () => {
     </footer>
   );
 };
+

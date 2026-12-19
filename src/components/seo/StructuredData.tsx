@@ -20,10 +20,10 @@ export const StructuredData = ({ type, name, description, data }: StructuredData
             '@type': 'WebSite',
             name: 'Lucy AI - Divine Digital Companion',
             url: baseUrl,
-            description: 'Lucy AI is a cutting-edge AI assistant with advanced reasoning, multimodal capabilities, and divine intelligence. Beyond GPT, beyond Gemini.',
+            description: 'Lucy AI connects conversation, creative tools, development, and immersive workspaces.',
             potentialAction: {
               '@type': 'SearchAction',
-              target: `${baseUrl}/chat?q={search_term_string}`,
+              target: `${baseUrl}/studios?q={search_term_string}`,
               'query-input': 'required name=search_term_string'
             }
           };
@@ -62,10 +62,10 @@ export const StructuredData = ({ type, name, description, data }: StructuredData
               name: SITE_AUTHOR
             },
             featureList: [
-              'Advanced chain-of-thought reasoning',
+              'Reasoning assistance',
               'Multimodal analysis (images, audio, video, documents)',
               'Real-time web search integration',
-              'Code execution sandbox',
+              'Code execution tool',
               'Long-term memory system',
               'Proactive suggestions'
             ]
@@ -135,3 +135,4 @@ export const StructuredData = ({ type, name, description, data }: StructuredData
 
   return null;
 };
+

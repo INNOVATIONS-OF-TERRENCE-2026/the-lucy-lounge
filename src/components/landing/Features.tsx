@@ -4,7 +4,7 @@ const features = [
   {
     icon: Brain,
     title: 'Advanced Reasoning',
-    description: 'Multi-step chain-of-thought analysis for complex problems with transparent reasoning process'
+    description: 'Get help analyzing complex problems, comparing options and planning next steps.'
   },
   {
     icon: Eye,
@@ -14,7 +14,7 @@ const features = [
   {
     icon: Zap,
     title: 'Real-time Streaming',
-    description: 'Instant responses with live streaming and token-by-token generation'
+    description: 'Follow responses as they stream when supported by the selected model.'
   },
   {
     icon: Database,
@@ -24,7 +24,7 @@ const features = [
   {
     icon: Code,
     title: 'Code Execution',
-    description: 'Run Python, JavaScript, and analyze data in a secure sandboxed environment'
+    description: 'Explore the code execution and data analysis tools.'
   },
   {
     icon: Globe,
@@ -48,8 +48,8 @@ const features = [
   },
   {
     icon: Shield,
-    title: 'Secure & Private',
-    description: 'End-to-end encryption with complete data privacy controls'
+    title: 'Account & Privacy Controls',
+    description: 'Account access controls and conversation management tools.'
   }
 ];
 
@@ -99,3 +99,4 @@ export const Features = () => {
     </section>
   );
 };
+

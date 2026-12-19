@@ -7,7 +7,7 @@ const faqs = [
   },
   {
     question: 'Is my data secure and private?',
-    answer: 'Yes! We implement end-to-end encryption for sensitive conversations, provide complete data export/deletion tools, and never sell your data to third parties. You have full control over your privacy settings.'
+    answer: 'Lucy uses account-based access controls. AI requests may be processed by configured providers. Review your available account controls and avoid entering secrets or sensitive information unless you understand how it will be handled.'
   },
   {
     question: 'Can I use Lucy AI on mobile devices?',
@@ -19,7 +19,7 @@ const faqs = [
   },
   {
     question: 'Can I share my conversations?',
-    answer: 'Yes! You can create secure shareable links for any conversation with optional password protection and expiration dates. Perfect for collaboration or showcasing interesting discussions.'
+    answer: 'Lucy supports conversation sharing. Review the sharing options, permissions, and any expiration settings before sharing private conversations.'
   },
   {
     question: 'Does Lucy AI work offline?',
@@ -27,11 +27,11 @@ const faqs = [
   },
   {
     question: 'How does the referral program work?',
-    answer: 'Every user gets a unique referral code. When someone signs up using your code, both you and your referral receive rewards such as Pro trial access and additional credits.'
+    answer: 'Lucy supports referral links. Contact support for current eligibility, reward terms and availability.'
   },
   {
     question: 'Can I integrate Lucy AI into my workflow?',
-    answer: 'Yes! Pro and Team plans include API access and custom integrations. We also offer file uploads, code execution, and web search capabilities that integrate seamlessly into professional workflows.'
+    answer: 'Explore the available file, code and web tools in Lucy Studios. Contact the Lucy team to discuss API access, custom integrations and current plan entitlements.'
   }
 ];
 
@@ -72,3 +72,4 @@ export const FAQ = () => {
     </section>
   );
 };
+

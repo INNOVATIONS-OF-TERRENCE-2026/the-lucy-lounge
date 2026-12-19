@@ -1,60 +1,41 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useSyncExternalStore } from "react";
+import { getStorageItem, setStorageItem, isBrowser } from "@/lib/safeBrowser";
 
-/**
- * iOS-SAFE storage helper - never throws
- */
-function safeGetItem(key: string): string | null {
-  if (typeof window === 'undefined') return null;
-  try {
-    return window.localStorage.getItem(key);
-  } catch {
-    return null;
-  }
+// Do not reuse lucy-theme: that key belongs to the branded color palette system.
+const MODE_KEY = "lucy-color-mode";
+let darkMode = true;
+let initialized = false;
+const listeners = new Set<() => void>();
+
+function subscribe(listener: () => void) {
+  listeners.add(listener);
+  return () => { listeners.delete(listener); };
 }
-
-function safeSetItem(key: string, value: string): void {
-  if (typeof window === 'undefined') return;
-  try {
-    window.localStorage.setItem(key, value);
-  } catch {
-    // Storage unavailable - silent fail
-  }
+function getSnapshot() { return darkMode; }
+function getServerSnapshot() { return true; }
+function applyMode(dark: boolean) {
+  darkMode = dark;
+  if (isBrowser()) document.documentElement.classList.toggle("dark", dark);
+  listeners.forEach(listener => listener());
 }
-
+function initialize() {
+  if (initialized || !isBrowser()) return;
+  initialized = true;
+  const stored = getStorageItem(MODE_KEY);
+  const oldHeaderMode = getStorageItem("theme");
+  const oldMode = getStorageItem("lucy-theme");
+  const preference = [stored, oldHeaderMode, oldMode].find(mode => mode === "dark" || mode === "light");
+  applyMode(preference !== "light");
+  setStorageItem(MODE_KEY, preference === "light" ? "light" : "dark");
+}
 export const useDarkMode = () => {
-  const [isDark, setIsDark] = useState(true); // Default to dark mode
-
-  useEffect(() => {
-    // Check for stored preference (iOS-safe)
-    const stored = safeGetItem('lucy-theme');
-    
-    if (stored) {
-      const prefersDark = stored === 'dark';
-      setIsDark(prefersDark);
-      applyTheme(prefersDark);
-    } else {
-      // Force dark mode on first visit
-      setIsDark(true);
-      safeSetItem('lucy-theme', 'dark');
-      applyTheme(true);
-    }
-  }, []);
-
-  const applyTheme = (dark: boolean) => {
-    if (typeof document === 'undefined') return;
-    if (dark) {
-      document.documentElement.classList.add('dark');
-    } else {
-      document.documentElement.classList.remove('dark');
-    }
-  };
-
+  const isDark = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
+  useEffect(initialize, []);
   const toggleDarkMode = () => {
-    const newMode = !isDark;
-    setIsDark(newMode);
-    safeSetItem('lucy-theme', newMode ? 'dark' : 'light');
-    applyTheme(newMode);
+    initialize();
+    applyMode(!darkMode);
+    setStorageItem(MODE_KEY, darkMode ? "dark" : "light");
   };
-
   return { isDark, toggleDarkMode };
 };
+
